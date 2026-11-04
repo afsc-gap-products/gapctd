@@ -1,0 +1,271 @@
+---
+title: "AFSC/RACE/GAP CTD Cruise Summary Report"
+subtitle: "`r paste(params$year, params$region, 'Continental Shelf Survey')`"
+author: "NOAA Fisheries Alaska Fisheries Science Center"
+date: "`r Sys.Date()`"
+output: 
+  word_document:
+    toc: true
+    toc_depth: 2
+    fig_caption: true
+params:
+  fpath: ""
+  year: 2026
+  region: "EBS"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9.5,
+  fig.height = 7
+)
+
+library(ncdf4)
+library(akgfmaps)
+library(sf)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(patchwork)
+library(knitr)
+
+con <- ncdf4::nc_open(params$fpath)
+
+# Safe attribute reader
+get_att_safe <- function(con, var, att) {
+  val <- ncdf4::ncatt_get(con, var, att)$value
+  if (is.null(val) || is.na(val) || length(val) == 0) return("")
+  return(val)
+}
+
+# Coordinate & haul metadata fields
+coord_vars <- c("latitude", "longitude", "time", "stationid", "profile", "vessel", "cruise", "haul")
+present_meta <- intersect(coord_vars, names(con$var))
+
+cast_meta <- data.frame(index = seq_len(con$dim$index$len))
+for (cv in present_meta) {
+  cast_meta[[cv]] <- ncdf4::ncvar_get(con, cv)
+}
+
+# Ensure stationid and haul columns exist with fallbacks
+if (!"stationid" %in% names(cast_meta)) cast_meta$stationid <- paste("Index", cast_meta$index)
+if (!"haul" %in% names(cast_meta)) cast_meta$haul <- cast_meta$index
+if (!"profile" %in% names(cast_meta)) cast_meta$profile <- "NA"
+if (!"time" %in% names(cast_meta)) cast_meta$time <- ""
+
+# Base spatial layers in Alaska Albers (EPSG:3338)
+map_layers <- akgfmaps::get_base_layers(select.region = params$region, set.crs = "EPSG:3338")
+
+has_coords <- all(c("longitude", "latitude") %in% names(cast_meta))
+if (has_coords) {
+  cast_sf <- sf::st_as_sf(cast_meta, coords = c("longitude", "latitude"), crs = 4326) |>
+    sf::st_transform(crs = 3338)
+}
+```
+
+# Cruise Overview & Metadata
+
+## Global Attributes
+
+```{r global-attributes}
+glob_atts <- ncdf4::ncatt_get(con, 0)
+glob_df <- data.frame(
+  Attribute = names(glob_atts),
+  Value = sapply(glob_atts, function(x) paste(as.character(x), collapse = "; ")),
+  stringsAsFactors = FALSE,
+  row.names = NULL
+)
+knitr::kable(glob_df, caption = "Global NetCDF Cruise Attributes")
+```
+
+## Survey Vessels & Instruments
+
+```{r instrument-metadata}
+if ("instrument" %in% names(con$var)) {
+  inst_atts <- ncdf4::ncatt_get(con, "instrument")
+  
+  vessel_cols <- intersect(c("vessel_name", "vessel", "call_sign", "imo", "flag", "year_built"), names(inst_atts))
+  if (length(vessel_cols) > 0) {
+    vessel_df <- as.data.frame(inst_atts[vessel_cols], stringsAsFactors = FALSE) |> dplyr::distinct()
+    print(knitr::kable(vessel_df, caption = "Participating Survey Vessels"))
+  }
+  
+  inst_cols <- intersect(c("make_model", "serial_number", "calibration_date", "vessel_name"), names(inst_atts))
+  if (length(inst_cols) > 0) {
+    inst_df <- as.data.frame(inst_atts[inst_cols], stringsAsFactors = FALSE) |> dplyr::distinct()
+    print(knitr::kable(inst_df, caption = "Instrument Deployment & Calibration Records"))
+  }
+} else {
+  cat("_No instrument-level metadata group present in netCDF._\n")
+}
+```
+
+## Quality Assurance Flags
+
+```{r quality-flags}
+if ("quality_flag" %in% names(con$var)) {
+  qf_atts <- ncdf4::ncatt_get(con, "quality_flag")
+  if (all(c("flag_values", "flag_meanings") %in% names(qf_atts))) {
+    flag_df <- data.frame(
+      `Flag Value`  = qf_atts$flag_values,
+      `Description` = qf_atts$flag_meanings,
+      check.names   = FALSE
+    )
+    knitr::kable(flag_df, caption = "Quality Flag Meanings")
+  }
+} else {
+  cat("_No quality flag variable defined._\n")
+}
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# 2D Spatial Variable Maps
+
+```{r dynamic-2d-detection}
+# Detect all variables with only 1 dimension named 'index', excluding coordinate/track fields
+var_2d_detected <- names(con$var)[sapply(con$var, function(v) {
+  length(v$dim) == 1 && v$dim[[1]]$name == "index" && !(v$name %in% coord_vars)
+})]
+```
+
+`r if (length(var_2d_detected) == 0) "_No 2D index-level variables detected._"`
+
+```{r plot-2d-variables, eval=(length(var_2d_detected) > 0 && has_coords), fig.width=10, fig.height=12}
+for (v in var_2d_detected) {
+  cast_sf[[v]] <- as.numeric(ncdf4::ncvar_get(con, v))
+}
+
+map_panels <- lapply(var_2d_detected, function(v) {
+  long_name <- get_att_safe(con, v, "long_name")
+  units     <- get_att_safe(con, v, "units")
+  
+  title_txt <- ifelse(nzchar(long_name), long_name, v)
+  legend_lbl <- ifelse(nzchar(units) && units != "1", units, "")
+
+  ggplot() +
+    geom_sf(data = map_layers$akland, fill = "grey80", color = "grey60", linewidth = 0.2) +
+    geom_sf(data = map_layers$survey.area, fill = NA, color = "black", linewidth = 0.4) +
+    geom_sf(data = cast_sf, aes(color = .data[[v]]), size = 1.3, alpha = 0.85) +
+    scale_color_viridis_c(option = "viridis", na.value = "transparent") +
+    scale_x_continuous(limits = map_layers$plot.boundary$x, expand = c(0, 0)) +
+    scale_y_continuous(limits = map_layers$plot.boundary$y, expand = c(0, 0)) +
+    labs(title = title_txt, color = legend_lbl) +
+    theme_bw(base_size = 8) +
+    theme(
+      axis.title = element_blank(), 
+      axis.text = element_blank(), 
+      axis.ticks = element_blank(),
+      plot.title = element_text(size = 8.5, face = "bold"),
+      legend.title = element_text(size = 7.5, face = "bold"),
+      legend.text = element_text(size = 6.5),
+      panel.grid = element_blank()
+    )
+})
+
+# Display in a 2-column layout
+patchwork::wrap_plots(map_panels, ncol = 2)
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# 3D Water Column Profiles
+
+```{r dynamic-3d-detection}
+# Non-profile 3D or diagnostic variables to exclude from vertical plots
+exclude_3d <- c("quality_flag", "time_elapsed")
+
+# Detect all variables with dimensions c("depth", "index")
+is_3d <- sapply(con$var, function(v) {
+  dnames <- sapply(v$dim, function(d) d$name)
+  all(c("depth", "index") %in% dnames) && length(dnames) == 2
+})
+
+var_3d_detected <- setdiff(names(con$var)[is_3d], exclude_3d)
+depth_vals <- con$dim$depth$vals
+
+# Pre-extract variable metadata and arrays into memory
+var_3d_meta <- lapply(var_3d_detected, function(v) {
+  ln <- get_att_safe(con, v, "long_name")
+  un <- get_att_safe(con, v, "units")
+  lbl <- ifelse(nzchar(ln), ln, v)
+  if (nzchar(un) && un != "1") lbl <- paste0(lbl, " (", un, ")")
+  
+  fv <- ncdf4::ncatt_get(con, v, "_FillValue")$value
+  if (is.null(fv) || is.na(fv)) fv <- -9999
+  
+  list(
+    name = v,
+    label = lbl,
+    fill_value = fv,
+    data = ncdf4::ncvar_get(con, v) # matrix: [depth x index]
+  )
+})
+names(var_3d_meta) <- var_3d_detected
+```
+
+`r if (length(var_3d_detected) == 0) "_No 3D water column profile variables detected._"`
+
+```{r plot-3d-profiles, eval=(length(var_3d_detected) > 0), results='asis', fig.width=9.5, fig.height=4.5}
+n_casts <- con$dim$index$len
+
+# Iterate through every cast in the dataset
+for (i in seq_len(n_casts)) {
+  st_name   <- cast_meta$stationid[i]
+  haul_no   <- cast_meta$haul[i]
+  prof_id   <- cast_meta$profile[i]
+  cast_time <- cast_meta$time[i]
+
+  # Assemble long-format data frame across all detected 3D variables
+  df_list <- lapply(var_3d_meta, function(info) {
+    vals <- info$data[, i]
+    # Filter fill values and NAs
+    valid <- !is.na(vals) & vals != info$fill_value
+    if (!any(valid)) return(NULL)
+    
+    data.frame(
+      depth = depth_vals[valid],
+      variable = info$label,
+      value = vals[valid],
+      stringsAsFactors = FALSE
+    )
+  })
+  
+  df_cast <- do.call(rbind, df_list)
+
+  if (!is.null(df_cast) && nrow(df_cast) > 0) {
+    p <- ggplot(df_cast, aes(x = value, y = depth)) +
+      geom_path(color = "#004c6d", linewidth = 0.7) +
+      geom_point(color = "#002b49", size = 0.5, alpha = 0.5) +
+      scale_y_reverse(expand = expansion(mult = c(0.02, 0.05))) +
+      facet_wrap(~ variable, scales = "free_x", nrow = 1) +
+      labs(
+        title = paste0("Haul: ", haul_no, "  |  AFSC/RACE/GAP Survey Station: ", st_name),
+        subtitle = paste0("Profile: ", prof_id, "  |  Cast Index: ", i, "  |  UTC Time: ", cast_time),
+        x = NULL, 
+        y = "Depth (m)"
+      ) +
+      theme_bw(base_size = 8) +
+      theme(
+        strip.background = element_rect(fill = "#eef3f7", color = "grey70"),
+        strip.text = element_text(face = "bold", size = 7),
+        plot.title = element_text(face = "bold", size = 9.5),
+        plot.subtitle = element_text(size = 7.5, color = "grey30"),
+        panel.grid.minor = element_blank()
+      )
+
+    print(p)
+    cat("\n\n")
+  }
+}
+
+# Close connection
+ncdf4::nc_close(con)
+```

@@ -1,0 +1,15 @@
+ncvar,VARIABLE,NAME,min,max
+sea_water_temperature,1,TEMPERATURE_C,-2.5,25
+sea_water_practical_salinity,2,SALINITY_PSS78,10,40
+sea_water_salinity,4,SALINITY_G_KG,10,40
+sea_water_pressure,5,PRESSURE_DBAR,0,1500
+sea_water_dissolved_oxygen,6,DOXY_ML_L,0,15
+sea_water_ph_reported_on_total_scale,8,PH,6,11
+sea_water_electrical_conductivity,12,CONDUCTIVITY_S_M,0,6
+sea_floor_temperature,1,TEMPERATURE_C,-2.5,25
+sea_floor_practical_salinity,2,SALINITY_PSS78,10,40
+sea_floor_salinity,4,SALINITY_G_KG,10,40
+sea_floor_pressure,5,PRESSURE_DBAR,0,1500
+sea_floor_dissolved_oxygen,6,DOXY_ML_L,0,15
+sea_floor_ph_reported_on_total_scale,8,PH,6,11
+sea_floor_electrical_conductivity,12,CONDUCTIVITY_S_M,0,6

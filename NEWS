@@ -1,3 +1,12 @@
+gapctd 2.2.0 (November 4, 2026)
+----------------------------------------------------------------
+
+NEW FEATURES
+
+- Added a render_ctd_report() function that generates plots of
+  CTD data for QA/QC.
+
+
 gapctd 2.1.8 (March 27, 2025)
 ----------------------------------------------------------------
 

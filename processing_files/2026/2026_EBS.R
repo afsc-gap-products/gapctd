@@ -6,14 +6,14 @@ library(gapctd)
 cast_files <- c(
   list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_AKK_8100/final_cnv/", full.names = TRUE),
   list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_AKK_8102/final_cnv/", full.names = TRUE),
-  list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_OEX_8103/final_cnv/", full.names = TRUE)
+  list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_NWE_8101/final_cnv/", full.names = TRUE)
 )
 
 # Replace this with paths to metadata rds files that should be included in the data product.
 metadata_files <- c(
   list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_AKK_8100/metadata/", full.names = TRUE),
   list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_AKK_8102/metadata/", full.names = TRUE),
-  list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_OEX_8103/metadata/", full.names = TRUE)
+  list.files(path = "C:/Users/sean.rohan/Work/afsc/WIP/2026_NWE_8101/metadata/", full.names = TRUE)
 )
 
 
@@ -26,7 +26,7 @@ cruise_name <- "2026 Eastern Bering Sea Continental Shelf Survey"
 ctd_team <- "Nicole Charriere, Bethany Riggle, Alexandra Dowlin, Pearl Rojas" # Do not list yourself!
 creator_name <- "Sean Rohan" # your name
 creator_email <- "sean.rohan@noaa.gov" # your email
-dataset_citation <- "Rohan, S.K., Charriere, N.E., Riggle, B., O'Leary, C.A., Raring, N.W., Dowlin, A., Rojas, P. (2026). Water temperature, salinity, and others taken by trawl-mounted CTD from chartered fishing vessels during the 2021-2026 Alaska Fisheries Science Center Eastern and Northern Bering Sea Annual Summer Bottom Trawl Surveys (NCEI Accession 0286094). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/rkh7-7a49. Accessed [date]."
+dataset_citation <- "Rohan, S.K., Charriere, N.E., Riggle, B., N.W., Dowlin, A., Rojas, P. (2026). Water temperature, salinity, and others taken by trawl-mounted CTD from chartered fishing vessels during the 2021-2026 Alaska Fisheries Science Center Eastern and Northern Bering Sea Annual Summer Bottom Trawl Surveys (NCEI Accession 0286094). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/rkh7-7a49. Accessed [date]."
 dataset_doi <- "10.25921/rkh7-7a49"
 ctd_unit <- "Sea-Bird SBE19plus V2 SeaCAT"
 references <- "Rohan, S. K., Charriere, N. E., Riggle, B., O’Leary, C. A., and Raring, N. W. 2023. A flexible approach for processing data collected using trawl-mounted CTDs during Alaska bottom-trawl surveys. U.S. Dep. Commer., NOAA Tech. Memo. NMFS-AFSC-475, 43 p. https://doi.org/10.25923/8ape-q461"
