@@ -270,7 +270,7 @@ df_to_ncdf <- function(x,
       
       mat_type <- try(vec_to_nc_class(vec = val_matrix[!is.na(val_matrix)]), silent = TRUE)
       
-      if(class(mat_type) == "try-error") {
+      if(is(mat_type, "try-error")) {
         message("val_matrix class", print(class(val_matrix)), "not supported. Returning object for inspection.\n")
         return(val_matrix)
       }

@@ -29,12 +29,16 @@ channel_correlation <- function(x,
     C_vec <- x@data[[c2]][x@data$pressure >= min_pressure]
   }
   
-  cor_coef <- try(cor(T_vec,
-                      C_vec,
-                      use = "complete.obs",
-                      method = cor_method), silent = TRUE)
+  cor_coef <- try(
+    cor(
+      T_vec,
+      C_vec,
+      use = "complete.obs",
+      method = cor_method), 
+    silent = TRUE
+  )
   
-  if(class(cor_coef) == "try-error") {
+  if(is(cor_coef, "try-error")) {
     cor_coef <- 0
   }
   

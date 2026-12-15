@@ -102,7 +102,7 @@ align_var <- function(x, variables = "temperature", offset = -0.5, interp_method
     return(x)
   }
   
-  if(class(offset) == "list") {
+  if(is(offset, "list")) {
     offset <- gapctd:::offset_list_to_vector(offset_list = offset,
                                              variables = variables)
   }
@@ -499,7 +499,7 @@ section_oce <- function(x, by = "timeS", start = NULL, end = NULL, cast_directio
     
     stopifnot("section_oce: x must contain a data.frame named race_metadata in the metadata field." = "race_metadata" %in% names(x@metadata))
     stopifnot("section_oce: start and end must have class POSIXct when 'by = \"datetime\"' " = 
-                (class(start)[1] == "POSIXct" & class(end)[1] == "POSIXct"))
+                (is(start[1], "POSIXct") & is(end[1], "POSIXct")))
   }
   
   in_dat <- as.data.frame(x@data)

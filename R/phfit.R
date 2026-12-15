@@ -59,11 +59,14 @@ phfit <- function(ph, ph_voltage, temperature) {
 #' 
 #' # Example of pH calibration with a demo file
 #' 
-#' ph_calibration(xmlcon_in = system.file("./extdata/example/SBE19plusV2_8106_ph_DO_leg2.xmlcon", package = "gapctd"),
-#'                ph_serial_number = 9090,
-#'                ph_voltage = c(1.977, 2.797, 3.534),
-#'                ph = c(4, 7, 10),
-#'                temperature = 23)
+#' ph_calibration(
+#'   xmlcon_in = 
+#'     system.file("extdata/example/SBE19plusV2_8106_ph_DO_leg2.xmlcon", package = "gapctd"),
+#'   ph_serial_number = 9090,
+#'   ph_voltage = c(1.977, 2.797, 3.534),
+#'   ph = c(4, 7, 10),
+#'   temperature = 23
+#'  )
 
 
 ph_calibration <- function(ph, temperature, ph_voltage, xmlcon_in, xmlcon_out = NULL, ph_serial_number) {

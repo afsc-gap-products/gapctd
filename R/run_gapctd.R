@@ -115,7 +115,7 @@ wrapper_run_gapctd <- function(cnv_dir_path = here::here("cnv"),
   cal_rds_path <- try(list.files(here::here("psa_xmlcon"), pattern = "calibration_parameters", full.names = TRUE),
                       silent = TRUE)
   
-  if(class(cal_rds_path) == "try-error") {
+  if(is(cal_rds_path, "try-error")) {
     cal_rds_path <- NULL
   }
   

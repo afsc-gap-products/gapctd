@@ -84,16 +84,16 @@ align_oxygen <- function(x,
     stopifnot("align_oxygen: output_path must have file extension .rds when mode = 'align'" = tolower(tools::file_ext(output_path)) == "rds")
   }
   
-  if(class(x) == "character") {
+  if(is(x, "character")) {
     stopifnot("align_oxygen: x argument is not a valid filepath." = file.exists(x))
     dat <- readRDS(file = x)
   }
   
-  if(class(x) == "list" & mode == "test") {
+  if(is(x, "list") & mode == "test") {
     stopifnot("align_oxygen: x does not contain downcast or upcast oce objects." = any(names(x) %in% c("downcast", "upcast")))
   }
   
-  if(class(x) == "list" & mode == "align") {
+  if(is(x, "list") & mode == "align") {
     stopifnot("align_oxygen: output_path argument must be provided when x is a list and mode = 'align'." = !is.null(output_path))
     
     if(!dir.exists(dirname(output_path))) {
