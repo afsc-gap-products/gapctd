@@ -15,3 +15,4 @@ output
 .gitignore
 ^.*\.docx
 data
+doc

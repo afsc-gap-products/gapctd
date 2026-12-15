@@ -151,10 +151,13 @@ table(bottom_data$variable)
   
 ctd_data_2021_2026 <-
   dplyr::bind_rows(bottom_data, cast_data) |>
-  dplyr::arrange(hauljoin, direction, depth_m)
+  dplyr::arrange(hauljoin, direction, depth_m) |>
+  dplyr::filter(!is.infinite(value))
 
 # Fix depth error from AI Haul 95
 ctd_data_2021_2026$depth_m[ctd_data_2021_2026$hauljoin == -21461 & ctd_data_2021_2026$direction == 0] <- 95-7
+
+summary(ctd_data_2021_2026)
 
 saveRDS(
   object = ctd_data_2021_2026, 

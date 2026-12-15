@@ -1,8 +1,8 @@
 Package: gapctd
 Type: Package
 Title: Process CTD data from bottom trawl surveys
-Version: 2.2.0
-Date: 2026-11-04
+Version: 2.2.1
+Date: 2026-12-15
 Authors@R: c(person("Sean", "Rohan", 
               email = "sean.rohan@noaa.gov", 
               role = c("aut", "cre")),

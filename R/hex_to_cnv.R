@@ -225,6 +225,7 @@ calc_depth_from_pressure <- function(latitude, pressure) {
 #' @export
 #' @author Sean Rohan
 #' @examples
+#' \dontrun{
 #' # Convert SBE19plus CTD .hex file to .cnv 
 #' 
 #' library(gapctd)
@@ -244,6 +245,7 @@ calc_depth_from_pressure <- function(latitude, pressure) {
 #'      ),
 #'    output_path = "SBE19plus_01908106_2023_06_19_0001_raw.cnv"
 #'    )
+#'    }
 
 hex_to_cnv <- function(hex_path,
                        output_path,
