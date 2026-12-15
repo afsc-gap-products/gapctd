@@ -14,11 +14,11 @@ render_ctd_report(
 )
 }
 \arguments{
-\item{fpath}{Character. Full or relative path to the netCDF (.nc) file.}
+\item{fpath}{File path for the netCDF (.nc) file as a character vector.}
 
-\item{year}{Numeric or Character. Survey year (e.g., 2026).}
+\item{year}{Survey year (e.g., 2026).}
 
-\item{region}{Character. Survey region abbreviation (e.g., "EBS", "GOA", "AI").}
+\item{region}{Survey region abbreviation ("EBS", "GOA", or "AI").}
 
 \item{output_dir}{Character. Directory where the document will be saved. Defaults to working directory.}
 

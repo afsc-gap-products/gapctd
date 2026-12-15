@@ -19,7 +19,7 @@ metadata_files <- c(
 # Update this section with the relevant metadata
 year <- 2021
 region <- "GOA"
-data_set_name <- "CTD Data from AFSC 2021 Gulf of Alaska Bottom Trawl Survey"
+dataset_name <- "CTD Data from AFSC 2021 Gulf of Alaska Bottom Trawl Survey"
 cruise_name <- "2021 Gulf of Alaska Bottom Trawl Survey"
 ctd_team <- "Nicole Charriere, Cecilia O'Leary, Nate Raring, Bethany Riggle" # Do not list yourself!
 creator_name <- "Sean Rohan"
@@ -73,26 +73,27 @@ gapctd::make_oce_ncdf(
   cast_files = cast_files,
   metadata_files = metadata_files,
   output_file = here::here("data", paste0("GAPCTD_", year, "_", region, ".nc")),
-  global_attributes = list(title = dataset_name, 
-                           references = references,
-                           id = dataset_doi,
-                           cdm_data_type = "Point",
-                           cruise = cruise_name,
-                           institution = creator_institution,
-                           contributor_name = ctd_team,
-                           creator_name = creator_name,
-                           creator_institution = creator_institution,
-                           creator_email = creator_email,
-                           publisher = creator_institution,
-                           publisher_type = "institution",
-                           publisher_url = publisher_url,
-                           geospatial_bounds_crs = "EPSG:4326",
-                           license = "http://www.usa.gov/publicdomain/label/1.0/",
-                           metadata_link = "",
-                           instrument = "CTD",
-                           Conventions = c("CF-1.8"),
-                           standard_name_vocabulary = "CF Standard Name Table v79",
-                           source = processing_info 
+  global_attributes = list(
+    title = dataset_name, 
+    references = references,
+    id = dataset_doi,
+    cdm_data_type = "Point",
+    cruise = cruise_name,
+    institution = creator_institution,
+    contributor_name = ctd_team,
+    creator_name = creator_name,
+    creator_institution = creator_institution,
+    creator_email = creator_email,
+    publisher = creator_institution,
+    publisher_type = "institution",
+    publisher_url = publisher_url,
+    geospatial_bounds_crs = "EPSG:4326",
+    license = "http://www.usa.gov/publicdomain/label/1.0/",
+    metadata_link = "",
+    instrument = "CTD",
+    Conventions = c("CF-1.8"),
+    standard_name_vocabulary = "CF Standard Name Table v79",
+    source = processing_info 
   )
 )
 

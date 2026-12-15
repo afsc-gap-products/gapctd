@@ -229,9 +229,21 @@ calc_depth_from_pressure <- function(latitude, pressure) {
 #' 
 #' library(gapctd)
 #' 
-#' hex_to_cnv(hex_path = system.file("./extdata/example/SBE19plus_01908106_2023_06_19_0001.hex", package = "gapctd"),
-#'            xmlcon_path = system.file("./extdata/example/SBE19plusV2_8106_ph_DO_leg2.xmlcon", package = "gapctd"),
-#'            output_path = "SBE19plus_01908106_2023_06_19_0001_raw.cnv")
+#' hex_to_cnv(
+#'  hex_path = 
+#'   system.file(
+#'    "extdata", "example", "SBE19plus_01908106_2023_06_19_0001.hex", 
+#'     package = "gapctd",
+#'     mustWork = TRUE
+#'     ),
+#'   xmlcon_path = 
+#'    system.file(
+#'      "extdata", "example", "SBE19plusV2_8106_ph_DO_leg2.xmlcon", 
+#'      package = "gapctd",
+#'      mustWork = TRUE
+#'      ),
+#'    output_path = "SBE19plus_01908106_2023_06_19_0001_raw.cnv"
+#'    )
 
 hex_to_cnv <- function(hex_path,
                        output_path,

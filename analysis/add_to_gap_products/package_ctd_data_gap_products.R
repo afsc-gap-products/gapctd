@@ -7,7 +7,7 @@ hauljoins <-
   RODBC::sqlQuery(
     channel = channel,
     query = "select h.hauljoin, h.haul, c.vessel_id vessel, c.cruise 
-  from gap_products.akfin_haul h, gap_products.akfin_cruise c 
+  from gap_products.haul h, gap_products.cruise c 
   where c.cruise > 202100 
   and c.cruisejoin = h.cruisejoin"
   )
@@ -25,12 +25,12 @@ direction_lut <-
 variable_codes <- 
   RODBC::sqlQuery(
     channel = channel,
-    query = "select * from gap_products.ctd_variable_codes"
+    query = "select * from gap_products.variable_codes"
   ) |>
   dplyr::rename_with(tolower) |>
   dplyr::mutate(
-    var_name = tolower(var_name),
-    var_name = stringr::str_replace(var_name, pattern = " ", replacement = "_")
+    name = tolower(name),
+    name = stringr::str_replace(name, pattern = " ", replacement = "_")
   ) |>
   dplyr::filter(variable %in% c(1, 2, 5, 6, 8, 12))
 
@@ -54,7 +54,7 @@ cast_data <-
   tidyr::pivot_longer(
     cols = any_of(c("temperature_c", "conductivity_s_m", "salinity_pss78", "pressure_dbar", 
                     "ph", "doxy_ml_l")),
-    names_to = "var_name",
+    names_to = "name",
     values_to = "value"
   ) |>
   dplyr::filter(!is.na(value)) |>
@@ -130,7 +130,7 @@ bottom_data <-
   tidyr::pivot_longer(
     cols = any_of(c("temperature_c", "conductivity_s_m", "salinity_pss78", "pressure_dbar", 
                     "ph", "doxy_ml_l")),
-    names_to = "var_name",
+    names_to = "name",
     values_to = "value"
   ) |>
   dplyr::filter(!is.na(value)) |>
@@ -149,101 +149,14 @@ bottom_data <-
 
 table(bottom_data$variable)
   
-ctd_data_2021_2024 <-
+ctd_data_2021_2026 <-
   dplyr::bind_rows(bottom_data, cast_data) |>
   dplyr::arrange(hauljoin, direction, depth_m)
 
 # Fix depth error from AI Haul 95
-
-ctd_data_2021_2024$depth_m[ctd_data_2021_2024$hauljoin == -21461 & ctd_data_2021_2024$direction == 0] <- 95-7
-
+ctd_data_2021_2026$depth_m[ctd_data_2021_2026$hauljoin == -21461 & ctd_data_2021_2026$direction == 0] <- 95-7
 
 saveRDS(
-  object = ctd_data_2021_2024, 
-  file = here::here("analysis", "add_to_gap_products", "GAPCTD_all_casts_2021_2024.rds")
+  object = ctd_data_2021_2026, 
+  file = here::here("analysis", "add_to_gap_products", "GAPCTD_all_casts_2021_2026.rds")
 )
-
-
-library(gapctd)
-
-channel <- gapctd::get_connected("AFSC")
-
-ctd_data_2021_2024 <- 
-  readRDS(file = here::here("analysis", "add_to_gap_products", "GAPCTD_all_casts_2021_2024.rds"))
-
-dplyr::arrange(ctd_data_2021_2024, depth_m)
-
-ctd_data_2021_2024 |>
-  dplyr::group_by(variable) |>
-  dplyr::summarise(min = min(value),
-                   max = max(value))
-
-
-RODBC::sqlSave(
-  channel = channel, 
-  dat = ctd_data_2021_2024, 
-  tablename = "RACE_DATA.EDIT_CTD_DATA",
-  append = TRUE,
-  rownames = FALSE, 
-  colnames = FALSE, 
-  verbose = FALSE,
-  safer = FALSE, 
-  addPK = FALSE, 
-  fast = TRUE, 
-  test = FALSE, 
-  nastring = NULL
-)
-
-# Create instrument package 
-
-ctd_haul_instrument_2021_2024 <- 
-  ctd_data_2021_2024 |>
-  dplyr::select(hauljoin, variable) |>
-  unique() |>
-  dplyr::inner_join(
-    variable_codes
-  ) |>
-  dplyr::select(hauljoin, variable, var_name) |>
-  tidyr::pivot_wider(id_cols = hauljoin, values_from = "variable", names_from = "var_name") |>
-  dplyr::mutate(
-    instrument = 1,
-    instrument = ifelse(is.na(doxy_ml_l), instrument, 2),
-    instrument = ifelse(is.na(ph), instrument, 3)
-  ) |>
-  dplyr::select(hauljoin, instrument)
-
-
-# Check data
-all(ctd_haul_instrument_2021_2024$hauljoin %in% ctd_data_2021_2024$hauljoin)
-all(ctd_data_2021_2024$hauljoin %in% ctd_haul_instrument_2021_2024$hauljoin)
-
-check_instrument <- dplyr::inner_join(ctd_haul_instrument_2021_2024, hauljoins)
-
-table(ctd_haul_instrument_2021_2024$instrument)
-table(check_instrument$vessel, check_instrument$instrument)
-table(check_instrument$cruise, check_instrument$instrument)
-
-
-saveRDS(
-  object = ctd_haul_instrument_2021_2024,
-  file = here::here("analysis", "add_to_gap_products", "GAPCTD_instrument_2021_2024.rds")
-  )
-
-
-ctd_haul_instrument_2021_2024 <- readRDS(here::here("GAPCTD_instrument_2021_2024.rds"))
-
-RODBC::sqlSave(
-  channel = channel, 
-  dat = ctd_haul_instrument_2021_2024, 
-  tablename = "RACE_DATA.EDIT_CTD_HAUL_INSTRUMENT",
-  append = TRUE,
-  rownames = FALSE, 
-  colnames = FALSE, 
-  verbose = FALSE,
-  safer = FALSE, 
-  addPK = FALSE, 
-  fast = TRUE, 
-  test = FALSE, 
-  nastring = NULL
-)
-

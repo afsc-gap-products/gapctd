@@ -2,3 +2,16 @@
 ^\.Rproj\.user$
 /archive/
 ^\.github$
+
+analysis
+assets
+data_product
+internal
+processing_files
+plots
+paper
+output
+^.*\.pptx
+.gitignore
+^.*\.docx
+data

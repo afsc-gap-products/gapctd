@@ -54,6 +54,7 @@ doc/*.html
 /output/
 /analysis/DO_pH_project/
 /inst/extdata/py/
+internal
 
 /inst/extdata/*.nc
 /*.rds

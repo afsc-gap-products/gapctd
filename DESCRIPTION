@@ -29,8 +29,10 @@ Depends: R(>= 4.1),
          lubridate
 Imports: RODBC,
          getPass,
-         RNetCDF
+         RNetCDF,
+         rmarkdown,
+         akgfmaps
+Remotes: afsc-gap-products/akgfmaps
 Suggests: knitr,
     rmarkdown
-VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
